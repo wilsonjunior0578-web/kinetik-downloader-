@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="id" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KINETIK. — TikTok Downloader</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Outfit, Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Outfit', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#09090B',
+            surface: '#111115',
+            acid: '#D9FF00',
+            acidHover: '#C5E800',
+            violetAccent: '#7C3AED',
+            borderDark: '#23232A',
+          },
+          boxShadow: {
+            'acid': '0 0 36px -6px rgba(217, 255, 0, 0.5)',
+            'brutal': '3px 3px 0px 0px rgba(255, 255, 255, 0.16)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --mouse-x: 50vw;
+      --mouse-y: 25vh;
+    }
+
+    body {
+      background-color: #09090B;
+      color: #F4F4F5;
+      overflow-x: hidden;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+
+    /* Proportional Geometric Display Headlines */
+    .hero-brand {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(2.55rem, 11vw, 4.85rem);
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-sub-box {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(1.3rem, 5.5vw, 2.65rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    /* Base Dim Dot-Matrix Grid */
+    .bg-dot-matrix {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+      background-size: 24px 24px;
+      mask-image: radial-gradient(ellipse 90% 80% at 50% 20%, #000 60%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 20%, #000 60%, transparent 100%);
+    }
+
+    /* Interactive Cursor/Touch Illuminated Acid Dot Grid */
+    .bg-dot-spotlight {
+      background-image: radial-gradient(rgba(217, 255, 0, 0.42) 1.25px, transparent 1.25px);
+      background-size: 24px 24px;
+      mask-image: radial-gradient(240px circle at var(--mouse-x) var(--mouse-y), #000 0%, transparent 100%);
+      -webkit-mask-image: radial-gradient(240px circle at var(--mouse-x) var(--mouse-y), #000 0%, transparent 100%);
+      transition: opacity 0.3s ease;
+    }
+
+    /* Drifting Aurora Orbs */
+    @keyframes auroraFloatOne {
+      0%, 100% { transform: translate(-50%, 0px) scale(1); }
+      50% { transform: translate(-44%, 24px) scale(1.08); }
+    }
+    @keyframes auroraFloatTwo {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(-26px, -22px) scale(1.12); }
+    }
+    .animate-aurora-1 {
+      animation: auroraFloatOne 10s ease-in-out infinite;
+    }
+    .animate-aurora-2 {
+      animation: auroraFloatTwo 13s ease-in-out infinite;
+    }
+
+    /* Orbital Pulse Ring around Logo */
+    @keyframes orbitalPulse {
+      0% { transform: scale(1); opacity: 0.65; }
+      70% { transform: scale(1.55); opacity: 0; }
+      100% { transform: scale(1.55); opacity: 0; }
+    }
+    .animate-orbital {
+      animation: orbitalPulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    /* Staggered Entrance Reveal */
+    @keyframes revealUp {
+      0% { opacity: 0; transform: translateY(18px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .reveal-item {
+      opacity: 0;
+      animation: revealUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .delay-1 { animation-delay: 0.06s; }
+    .delay-2 { animation-delay: 0.14s; }
+    .delay-3 { animation-delay: 0.22s; }
+    .delay-4 { animation-delay: 0.30s; }
+    .delay-5 { animation-delay: 0.38s; }
+
+    /* Seamless Infinite Kinetic Marquee */
+    @keyframes marqueeScroll {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 24s linear infinite;
+      will-change: transform;
+    }
+    .marquee-wrapper:hover .marquee-track,
+    .marquee-wrapper:active .marquee-track {
+      animation-play-state: paused;
+    }
+
+    /* Shimmer Light Sweep on Primary CTA */
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-140%) skewX(-22deg); }
+      45%, 100% { transform: translateX(260%) skewX(-22deg); }
+    }
+    .btn-shimmer {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-shimmer::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.55) 50%,
+        transparent 100%
+      );
+      animation: shimmerSweep 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      pointer-events: none;
+    }
+
+    /* Laser Scan Beam across Command Deck during Extraction */
+    @keyframes laserSweep {
+      0% { transform: translateX(-100%); }
+      50% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    .laser-beam {
+      animation: laserSweep 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    }
+
+    /* Equalizer Wave Bars */
+    @keyframes eqBounce {
+      0%, 100% { transform: scaleY(0.28); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar {
+      transform-origin: bottom;
+      animation: eqBounce 0.75s ease-in-out infinite;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.15s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.30s; }
+    .eq-bar:nth-child(4) { animation-delay: 0.10s; }
+    .eq-bar:nth-child(5) { animation-delay: 0.25s; }
+
+    /* Obsidian Bento Card */
+    .bento-card {
+      background-color: #111115;
+      border: 1px solid #23232A;
+      transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .bento-card:hover {
+      border-color: #383842;
+    }
+
+    /* Input Focus & Extracting Glow */
+    .command-shell:focus-within {
+      border-color: #D9FF00;
+      box-shadow: 0 0 0 3px rgba(217, 255, 0, 0.15), 0 20px 45px -15px rgba(124, 58, 237, 0.32);
+    }
+    .command-shell.is-extracting {
+      border-color: #D9FF00;
+      box-shadow: 0 0 32px -4px rgba(217, 255, 0, 0.35);
+    }
+
+    /* 3D Perspective Tilt Card */
+    .tilt-stage {
+      perspective: 1000px;
+    }
+    .tilt-card {
+      transform-style: preserve-3d;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090B;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #23232A;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #D9FF00;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col relative selection:bg-acid selection:text-obsidian">
+
+  <!-- Ambient Aurora Mesh & Cursor-Reactive Dot-Matrix Layers -->
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+    <div class="absolute inset-0 bg-dot-matrix"></div>
+    <div class="absolute inset-0 bg-dot-spotlight"></div>
+    <div class="animate-aurora-1 absolute -top-36 left-1/2 w-[560px] h-[320px] bg-violetAccent/20 rounded-full blur-[135px]"></div>
+    <div class="animate-aurora-2 absolute top-32 right-[4%] w-[280px] h-[280px] bg-acid/12 rounded-full blur-[115px]"></div>
+  </div>
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-stack" class="fixed bottom-5 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2.5 pointer-events-none"></div>
+
+  <!-- Slide-Over Riwayat Drawer Backdrop -->
+  <div id="drawer-backdrop" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300"></div>
+
+  <!-- Slide-Over Riwayat Drawer -->
+  <aside id="history-drawer" class="fixed top-0 right-0 bottom-0 w-full max-w-md bg-[#0D0D10] border-l border-[#23232A] z-50 transform translate-x-full transition-transform duration-300 ease-out flex flex-col shadow-2xl">
+    <div class="p-5 sm:p-6 border-b border-[#23232A] flex items-center justify-between">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-acid animate-pulse"></span>
+          <h2 class="font-display font-bold text-lg tracking-tight text-white">RIWAYAT UNDUHAN</h2>
+        </div>
+        <p class="font-mono text-xs text-zinc-400 mt-0.5">Tersimpan otomatis di perangkat ini</p>
+      </div>
+      <button id="close-drawer-btn" type="button" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white border border-[#23232A] transition-colors cursor-pointer" title="Tutup Riwayat">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <div id="drawer-list" class="flex-1 overflow-y-auto p-5 space-y-3">
+      <!-- History Items Injected Here -->
+    </div>
+
+    <div class="p-5 border-t border-[#23232A] bg-[#09090B]">
+      <button id="clear-history-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer">
+        <i data-lucide="trash-2" class="w-4 h-4"></i>
+        <span>Hapus Semua Riwayat</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Floating Pill Navbar (Clears mobile top-left close button) -->
+  <header class="sticky top-0 z-40 pt-14 sm:pt-6 px-4 sm:px-6 pointer-events-none reveal-item delay-1">
+    <div class="max-w-5xl mx-auto rounded-full bg-[#111115]/90 backdrop-blur-xl border border-[#23232A] px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between shadow-2xl pointer-events-auto">
+      
+      <!-- Left: Orbital Pulse 'K' Logo + "KINETIK." Brand Wordmark -->
+      <a href="#" class="flex items-center gap-2.5 sm:gap-3 group">
+        <div class="relative w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center">
+          <span class="animate-orbital absolute inset-0 rounded-full border border-acid pointer-events-none"></span>
+          <div class="relative w-full h-full rounded-full bg-acid text-obsidian flex items-center justify-center font-display font-extrabold text-base sm:text-lg tracking-tighter group-hover:rotate-12 transition-transform">
+            K
+          </div>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-white">KINETIK<span class="text-acid">.</span></span>
+          <span class="hidden sm:inline-block font-mono text-[11px] text-zinc-400 uppercase tracking-wider">TIKTOK DOWNLOADER</span>
+        </div>
+      </a>
+
+      <!-- Right: "RIWAYAT" Button with Counter Badge -->
+      <div class="flex items-center gap-2">
+        <button id="open-drawer-btn" type="button" class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-[#23232A] text-xs font-mono font-bold text-zinc-200 transition-all active:scale-95 cursor-pointer">
+          <i data-lucide="history" class="w-4 h-4 text-acid"></i>
+          <span>RIWAYAT</span>
+          <span id="history-count-badge" class="px-1.5 py-0.2 rounded-full bg-acid text-obsidian font-bold text-[10px]">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 relative z-10 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-8 sm:pt-11 pb-20">
+
+    <!-- Hero Section -->
+    <section class="max-w-4xl mx-auto text-center">
+      
+      <!-- Small Top Badge -->
+      <div class="reveal-item delay-2 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-violetAccent/15 border border-violetAccent/35 font-mono text-[11px] sm:text-xs font-bold text-violet-200 mb-5 sm:mb-6 max-w-full">
+        <span class="w-2 h-2 rounded-full bg-acid animate-ping shrink-0"></span>
+        <span class="truncate">KINETIK. • TIKTOK DOWNLOADER</span>
+      </div>
+
+      <!-- Main Hero Headline (100% Consistent with Title) -->
+      <h1 class="reveal-item delay-3 uppercase mb-5 px-1">
+        <span class="hero-brand block font-display font-extrabold text-white">
+          KINETIK<span class="text-acid">.</span>
+        </span>
+        <span class="hero-sub-box inline-block bg-acid text-obsidian font-display font-extrabold px-4 sm:px-6 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl mt-2.5 sm:mt-3 shadow-brutal">
+          TIKTOK DOWNLOADER
+        </span>
+      </h1>
+
+      <p class="reveal-item delay-4 font-sans text-zinc-400 text-sm sm:text-base md:text-lg max-w-2xl mx-auto mb-7 sm:mb-8 leading-relaxed px-2">
+        Unduh Video &amp; Audio TikTok Tanpa Watermark dalam kualitas <span class="text-white font-semibold">MP4 HD</span> dan <span class="text-white font-semibold">MP3 Audio</span> langsung dari tautan TikTok.
+      </p>
+
+      <!-- 1. Command Input Card with Laser Scan Overlay -->
+      <div id="command-deck" class="reveal-item delay-5 command-shell bento-card rounded-2xl sm:rounded-3xl p-2 sm:p-2.5 relative overflow-hidden transition-all duration-300">
+        
+        <!-- Animated Laser Scan Line (Visible when extracting) -->
+        <div id="command-laser" class="hidden pointer-events-none absolute top-0 left-0 right-0 h-[3px] overflow-hidden z-20">
+          <div class="laser-beam w-1/2 h-full bg-gradient-to-r from-transparent via-acid to-transparent shadow-[0_0_16px_#D9FF00]"></div>
+        </div>
+
+        <form id="extract-form" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 relative z-10">
+          
+          <!-- Input Container -->
+          <div class="flex-1 flex items-center bg-[#09090B] rounded-xl sm:rounded-2xl border border-[#23232A] px-3.5 py-2 min-w-0">
+            <i data-lucide="link-2" class="w-4 h-4 text-acid mr-2.5 shrink-0"></i>
+            
+            <input 
+              type="url" 
+              id="url-input" 
+              placeholder="Tempel tautan TikTok (https://vt.tiktok.com/...)" 
+              autocomplete="off"
+              required
+              class="w-full min-w-0 bg-transparent font-mono text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none py-2 pr-2"
+            />
+
+            <!-- Clear 'X' Button -->
+            <button 
+              type="button" 
+              id="clear-input-btn" 
+              title="Hapus Tautan"
+              class="hidden p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors mr-1.5 shrink-0 cursor-pointer"
+            >
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+
+            <!-- TEMPEL Button -->
+            <button 
+              type="button" 
+              id="paste-btn"
+              class="shrink-0 inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-white/[0.07] hover:bg-white/[0.14] active:scale-95 font-mono text-[11px] sm:text-xs font-bold text-zinc-200 border border-[#23232A] transition-all cursor-pointer"
+            >
+              <i data-lucide="clipboard-paste" class="w-3.5 h-3.5 text-acid"></i>
+              <span>TEMPEL</span>
+            </button>
+          </div>
+
+          <!-- UNDUH SEKARANG Primary CTA with Shimmer Sweep -->
+          <button 
+            type="submit" 
+            id="execute-btn"
+            class="btn-shimmer shrink-0 inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl bg-acid hover:bg-acidHover hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] text-obsidian font-display font-extrabold text-sm sm:text-base tracking-tight uppercase shadow-acid transition-all cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
+          >
+            <span id="execute-btn-spinner" class="hidden w-4 h-4 rounded-full border-2 border-obsidian border-t-transparent animate-spin"></span>
+            <span id="execute-btn-label">UNDUH SEKARANG</span>
+            <i id="execute-btn-icon" data-lucide="arrow-down-circle" class="w-5 h-5 stroke-[2.2]"></i>
+          </button>
+        </form>
+      </div>
+
+      <!-- Kinetic Marquee Ticker Strip -->
+      <div class="reveal-item delay-5 marquee-wrapper mt-6 rounded-2xl bg-[#111115]/80 border border-[#23232A] py-2.5 overflow-hidden select-none">
+        <div class="marquee-track font-mono text-[11px] sm:text-xs font-bold tracking-wider uppercase text-zinc-300">
+          <!-- Set 1 -->
+          <div class="flex items-center gap-6 px-3">
+            <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-acid"></span>MP4 HD 1080P</span>
+            <span class="text-zinc-600">•</span>
+            <span class="text-acid">TANPA WATERMARK</span>
+            <span class="text-zinc-600">•</span>
+            <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-violet-400"></span>AUDIO MP3 320KBPS</span>
+            <span class="text-zinc-600">•</span>
+            <span>INSTANT STREAM</span>
+            <span class="text-zinc-600">•</span>
+            <span class="text-violet-300">BY CAN FX</span>
+            <span class="text-zinc-600">•</span>
+          </div>
+          <!-- Set 2 (Seamless Clone) -->
+          <div class="flex items-center gap-6 px-3" aria-hidden="true">
+            <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-acid"></span>MP4 HD 1080P</span>
+            <span class="text-zinc-600">•</span>
+            <span class="text-acid">TANPA WATERMARK</span>
+            <span class="text-zinc-600">•</span>
+            <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-violet-400"></span>AUDIO MP3 320KBPS</span>
+            <span class="text-zinc-600">•</span>
+            <span>INSTANT STREAM</span>
+            <span class="text-zinc-600">•</span>
+            <span class="text-violet-300">BY CAN FX</span>
+            <span class="text-zinc-600">•</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Error / Connection Alert Banner -->
+    <div id="alert-banner" class="hidden max-w-4xl mx-auto mt-7">
+      <div class="bento-card rounded-2xl p-4 sm:p-5 border-rose-500/40 bg-rose-950/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="flex items-start gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center shrink-0 text-rose-400">
+            <i data-lucide="alert-circle" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 id="alert-title" class="font-display font-bold text-sm sm:text-base text-rose-200">Gagal Memuat Media</h3>
+            <p id="alert-desc" class="font-mono text-xs text-rose-300/80 mt-1 leading-relaxed">
+              Periksa kembali tautan TikTok atau koneksi internet kamu.
+            </p>
+          </div>
+        </div>
+        <button 
+          type="button" 
+          id="fallback-demo-btn"
+          class="shrink-0 w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-acid text-obsidian font-mono text-xs font-bold uppercase tracking-wider hover:bg-acidHover transition-colors cursor-pointer"
+        >
+          <i data-lucide="play" class="w-3.5 h-3.5 fill-obsidian"></i>
+          <span>Gunakan Data Contoh</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading Skeleton with Equalizer Wave Animation -->
+    <section id="loading-workspace" class="hidden max-w-4xl mx-auto mt-9">
+      <div class="bento-card rounded-3xl p-6 sm:p-8 border-acid/35 relative overflow-hidden">
+        <!-- Sweeping Top Laser -->
+        <div class="absolute top-0 left-0 right-0 h-1 bg-white/5 overflow-hidden">
+          <div class="laser-beam h-full w-1/2 bg-acid shadow-[0_0_16px_#D9FF00]"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <div class="md:col-span-5 aspect-[9/14] max-h-[340px] mx-auto w-full rounded-2xl bg-[#09090B] border border-[#23232A] flex flex-col items-center justify-center gap-4 p-4 text-center">
+            <!-- Animated 5-Bar Equalizer Wave -->
+            <div class="flex items-end justify-center gap-1.5 h-10">
+              <span class="eq-bar w-1.5 h-9 rounded-full bg-acid"></span>
+              <span class="eq-bar w-1.5 h-9 rounded-full bg-violet-400"></span>
+              <span class="eq-bar w-1.5 h-9 rounded-full bg-acid"></span>
+              <span class="eq-bar w-1.5 h-9 rounded-full bg-violet-400"></span>
+              <span class="eq-bar w-1.5 h-9 rounded-full bg-acid"></span>
+            </div>
+            <span id="loading-step-text" class="font-mono text-xs font-bold text-acid uppercase tracking-widest">
+              MENGHUBUNGKAN KE SERVER...
+            </span>
+          </div>
+          <div class="md:col-span-7 space-y-4">
+            <div class="flex gap-2">
+              <div class="h-6 w-32 rounded-lg bg-white/[0.06] animate-pulse"></div>
+              <div class="h-6 w-24 rounded-lg bg-white/[0.04] animate-pulse"></div>
+            </div>
+            <div class="space-y-2">
+              <div class="h-6 w-full rounded-lg bg-white/[0.07] animate-pulse"></div>
+              <div class="h-6 w-2/3 rounded-lg bg-white/[0.05] animate-pulse"></div>
+            </div>
+            <div class="pt-4 space-y-3">
+              <div class="h-14 w-full rounded-2xl bg-acid/15 animate-pulse"></div>
+              <div class="h-14 w-full rounded-2xl bg-white/[0.05] animate-pulse"></div>
+              <div class="h-14 w-full rounded-2xl bg-white/[0.05] animate-pulse"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Live Result Bento Card -->
+    <section id="result-workspace" class="hidden max-w-4xl mx-auto mt-10">
+      <div class="bento-card rounded-3xl p-5 sm:p-7 shadow-2xl relative overflow-hidden">
+        
+        <!-- Status Header Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 border-b border-[#23232A]">
+          <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-acid animate-pulse"></span>
+            <span id="result-status-text" class="font-mono text-xs sm:text-sm font-bold text-acid uppercase tracking-wide">
+              BERHASIL • TANPA WATERMARK
+            </span>
+          </div>
+
+          <button 
+            type="button" 
+            id="download-another-btn"
+            class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-[#23232A] font-mono text-xs font-bold text-white transition-colors cursor-pointer"
+          >
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-acid"></i>
+            <span>UNDUH LINK LAIN</span>
+          </button>
+        </div>
+
+        <!-- Split Grid: Left Media Preview (5 cols) | Right Info & Download Cards (7 cols) -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-start">
+          
+          <!-- LEFT COLUMN: 9:16 Vertical Media Preview Card with 3D Perspective Tilt -->
+          <div class="md:col-span-5 flex flex-col gap-3">
+            <!-- Toggle Switch: COVER / PUTAR VIDEO -->
+            <div class="grid grid-cols-2 p-1 rounded-xl bg-[#09090B] border border-[#23232A] font-mono text-xs">
+              <button 
+                type="button" 
+                id="mode-cover-btn"
+                class="py-2 px-3 rounded-lg bg-acid text-obsidian font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+              >
+                <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                <span>COVER</span>
+              </button>
+              <button 
+                type="button" 
+                id="mode-player-btn"
+                class="py-2 px-3 rounded-lg text-zinc-400 hover:text-white font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+              >
+                <i data-lucide="play-circle" class="w-3.5 h-3.5"></i>
+                <span>PUTAR VIDEO</span>
+              </button>
+            </div>
+
+            <!-- 3D Tilt Stage & 9:16 Vertical Viewport -->
+            <div id="tilt-stage" class="tilt-stage w-full max-w-[300px] md:max-w-none mx-auto">
+              <div id="tilt-card" class="tilt-card relative aspect-[9/15] w-full rounded-2xl overflow-hidden bg-[#09090B] border border-[#23232A] shadow-2xl group">
+                
+                <!-- Cover Image View -->
+                <div id="cover-view" class="w-full h-full relative">
+                  <img 
+                    id="result-cover-img" 
+                    src="" 
+                    alt="Cover Video TikTok" 
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    onerror="this.onerror=null; this.src='https://placehold.co/360x600/111115/D9FF00?text=KINETIK.';"
+                  />
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/30"></div>
+
+                  <!-- Top Badge -->
+                  <div class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-black/75 backdrop-blur-md border border-white/15 font-mono text-[10px] font-bold text-acid flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-acid"></span>
+                    <span>TANPA WATERMARK</span>
+                  </div>
+
+                  <!-- Quick Play Overlay Button -->
+                  <button 
+                    type="button" 
+                    id="overlay-play-trigger"
+                    title="Putar Video"
+                    class="absolute inset-0 m-auto w-14 h-14 rounded-full bg-acid/95 text-obsidian flex items-center justify-center shadow-acid hover:scale-110 transition-transform cursor-pointer"
+                  >
+                    <i data-lucide="play" class="w-6 h-6 fill-obsidian ml-0.5"></i>
+                  </button>
+
+                  <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between font-mono text-[11px] text-zinc-300">
+                    <span>9:16 VERTIKAL</span>
+                    <span class="px-2 py-0.5 rounded bg-violetAccent/80 text-white font-bold">MP4 HD</span>
+                  </div>
+                </div>
+
+                <!-- Inline HTML5 Video Player View -->
+                <div id="player-view" class="hidden w-full h-full bg-black flex items-center justify-center">
+                  <video 
+                    id="inline-video-player" 
+                    controls 
+                    playsinline 
+                    class="w-full h-full object-contain"
+                  ></video>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: Video Title & Structured Download Cards -->
+          <div class="md:col-span-7 flex flex-col justify-between space-y-6">
+            <div>
+              <!-- Source Badges -->
+              <div class="flex flex-wrap items-center gap-2 mb-3">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-violetAccent/15 border border-violetAccent/35 font-mono text-xs text-violet-200">
+                  <i data-lucide="user-check" class="w-3.5 h-3.5 text-violet-400"></i>
+                  <span>BY: <strong id="result-author" class="text-white">Can FX</strong></span>
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/[0.04] border border-[#23232A] font-mono text-xs text-zinc-300">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-acid"></i>
+                  <span>SIAP UNDUH</span>
+                </span>
+              </div>
+
+              <!-- Video Title / Caption -->
+              <h2 id="result-title" class="font-sans font-bold text-lg sm:text-2xl text-white leading-snug break-words">
+                Judul Video TikTok
+              </h2>
+
+              <!-- Source URL Bar -->
+              <div class="mt-3 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#09090B] border border-[#23232A] font-mono text-[11px] text-zinc-400">
+                <span id="result-source-text" class="truncate">https://vt.tiktok.com/...</span>
+                <button type="button" id="copy-source-url-btn" class="shrink-0 text-acid hover:underline font-bold cursor-pointer">
+                  SALIN TAUTAN
+                </button>
+              </div>
+            </div>
+
+            <!-- Inline Audio Preview Bar (Shown when MP3 Play is clicked) -->
+            <div id="inline-audio-box" class="hidden p-3.5 rounded-2xl bg-violetAccent/15 border border-violetAccent/40 space-y-2">
+              <div class="flex items-center justify-between font-mono text-[11px] text-violet-200">
+                <span class="flex items-center gap-1.5 font-bold">
+                  <i data-lucide="volume-2" class="w-3.5 h-3.5 text-acid"></i>
+                  <span>PRATINJAU AUDIO MP3</span>
+                </span>
+                <button type="button" id="close-audio-preview" class="text-zinc-400 hover:text-white cursor-pointer">TUTUP</button>
+              </div>
+              <audio id="inline-audio-player" controls class="w-full h-9 rounded-lg"></audio>
+            </div>
+
+            <!-- Structured Download Cards -->
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono text-xs font-bold uppercase tracking-wider text-zinc-400">PILIH FORMAT UNDUHAN</span>
+                <span class="font-mono text-[11px] text-zinc-500">MP4 &amp; MP3</span>
+              </div>
+
+              <div id="streams-list" class="space-y-3">
+                <!-- Download Cards Injected Dynamically with Staggered Reveal -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Bento Info & Coba Tautan Contoh Section -->
+    <section class="max-w-5xl mx-auto mt-14 sm:mt-16">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+        
+        <!-- Bento Card 1: Coba Tautan Contoh (7 Cols) -->
+        <div class="md:col-span-7 bento-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between relative overflow-hidden group">
+          <div class="absolute -right-12 -bottom-12 w-48 h-48 bg-acid/10 rounded-full blur-2xl pointer-events-none group-hover:bg-acid/20 transition-colors"></div>
+          
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-3 py-1 rounded-full bg-acid/15 border border-acid/30 font-mono text-[11px] font-bold text-acid uppercase">
+                UJI CEPAT
+              </span>
+              <span class="font-mono text-xs text-zinc-500">KINETIK.</span>
+            </div>
+
+            <h3 class="font-display font-bold text-xl sm:text-2xl tracking-tight text-white mb-2">
+              Coba Tautan Contoh
+            </h3>
+            <p class="font-sans text-sm text-zinc-400 leading-relaxed mb-5">
+              Belum menyalin tautan TikTok? Klik tombol di bawah untuk langsung mencoba mengunduh menggunakan tautan contoh (<code class="font-mono text-xs text-zinc-200 bg-white/5 px-1.5 py-0.5 rounded">https://vt.tiktok.com/ZSGaXXohG/</code>).
+            </p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+            <button 
+              type="button" 
+              id="run-sample-demo-btn"
+              class="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl bg-white text-obsidian hover:bg-acid font-display font-bold text-xs sm:text-sm uppercase tracking-tight shadow-brutal transition-all active:scale-95 cursor-pointer"
+            >
+              <i data-lucide="play" class="w-4 h-4 fill-obsidian"></i>
+              <span>COBA TAUTAN CONTOH</span>
+            </button>
+            <span class="font-mono text-[11px] text-zinc-400 text-center sm:text-left">
+              Tersedia MP4 HD &amp; MP3 Audio
+            </span>
+          </div>
+        </div>
+
+        <!-- Bento Card 2: Kualitas Asli TikTok (5 Cols) -->
+        <div class="md:col-span-5 bento-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-3 py-1 rounded-full bg-violetAccent/20 border border-violetAccent/35 font-mono text-[11px] font-bold text-violet-300 uppercase">
+                FITUR UTAMA
+              </span>
+              <span class="font-mono text-xs text-zinc-500">HD &amp; MP3</span>
+            </div>
+
+            <h3 class="font-display font-bold text-xl tracking-tight text-white mb-4">
+              Kualitas Asli TikTok
+            </h3>
+
+            <ul class="space-y-3 font-mono text-xs">
+              <li class="flex items-center justify-between p-2.5 rounded-xl bg-[#09090B] border border-[#23232A] hover:border-acid/40 transition-colors">
+                <span class="text-zinc-300 flex items-center gap-2">
+                  <i data-lucide="film" class="w-4 h-4 text-acid"></i>
+                  <span>Video MP4 HD</span>
+                </span>
+                <span class="text-white font-bold">TANPA WATERMARK</span>
+              </li>
+              <li class="flex items-center justify-between p-2.5 rounded-xl bg-[#09090B] border border-[#23232A] hover:border-violetAccent/50 transition-colors">
+                <span class="text-zinc-300 flex items-center gap-2">
+                  <i data-lucide="headphones" class="w-4 h-4 text-violet-400"></i>
+                  <span>Audio MP3</span>
+                </span>
+                <span class="text-white font-bold">SUARA JERNIH</span>
+              </li>
+              <li class="flex items-center justify-between p-2.5 rounded-xl bg-[#09090B] border border-[#23232A] hover:border-acid/40 transition-colors">
+                <span class="text-zinc-300 flex items-center gap-2">
+                  <i data-lucide="smartphone" class="w-4 h-4 text-acid"></i>
+                  <span>Semua Perangkat</span>
+                </span>
+                <span class="text-acid font-bold">GRATIS &amp; CEPAT</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Bento Card 3: Cara Menggunakan (Full 12 Cols) -->
+        <div class="md:col-span-12 bento-card rounded-3xl p-6 sm:p-8">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+            <div>
+              <span class="font-mono text-xs text-acid uppercase tracking-widest">PANDUAN SINGKAT</span>
+              <h3 class="font-display font-bold text-xl sm:text-2xl tracking-tight text-white mt-1">Cara Unduh Video &amp; Audio TikTok</h3>
+            </div>
+            <span class="font-mono text-xs text-zinc-500">ANDROID • iOS • DESKTOP</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Langkah 1 -->
+            <div class="p-5 rounded-2xl bg-[#09090B] border border-[#23232A] hover:border-acid/50 hover:-translate-y-0.5 transition-all">
+              <div class="inline-block px-2.5 py-1 rounded-md bg-acid text-obsidian font-mono font-bold text-xs mb-3 shadow-brutal">
+                LANGKAH 01
+              </div>
+              <h4 class="font-display font-bold text-base tracking-tight text-white mb-1.5">Salin Tautan TikTok</h4>
+              <p class="font-sans text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                Buka video TikTok yang ingin disimpan, ketuk <strong class="text-zinc-200">Bagikan (Share)</strong> lalu pilih <strong class="text-zinc-200">Salin Tautan</strong>.
+              </p>
+            </div>
+
+            <!-- Langkah 2 -->
+            <div class="p-5 rounded-2xl bg-[#09090B] border border-[#23232A] hover:border-violetAccent/60 hover:-translate-y-0.5 transition-all">
+              <div class="inline-block px-2.5 py-1 rounded-md bg-violetAccent text-white font-mono font-bold text-xs mb-3">
+                LANGKAH 02
+              </div>
+              <h4 class="font-display font-bold text-base tracking-tight text-white mb-1.5">Tempel Tautan</h4>
+              <p class="font-sans text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                Tekan tombol <strong class="text-acid">TEMPEL</strong> pada kolom di atas, lalu klik <strong class="text-zinc-200">UNDUH SEKARANG</strong>.
+              </p>
+            </div>
+
+            <!-- Langkah 3 -->
+            <div class="p-5 rounded-2xl bg-[#09090B] border border-[#23232A] hover:border-acid/50 hover:-translate-y-0.5 transition-all">
+              <div class="inline-block px-2.5 py-1 rounded-md bg-white text-obsidian font-mono font-bold text-xs mb-3">
+                LANGKAH 03
+              </div>
+              <h4 class="font-display font-bold text-base tracking-tight text-white mb-1.5">Simpan MP4 atau MP3</h4>
+              <p class="font-sans text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                Putar video terlebih dahulu atau langsung klik <strong class="text-zinc-200">UNDUH</strong> pada pilihan <strong class="text-zinc-200">MP4 HD</strong> maupun <strong class="text-zinc-200">MP3 Audio</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 5. Footer -->
+  <footer class="relative z-10 border-t border-[#23232A] bg-[#09090B] py-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-zinc-400">
+      <div class="flex items-center gap-2 text-zinc-200 font-semibold">
+        <span>KINETIK. — TikTok Video &amp; Audio Downloader • Created by Can FX</span>
+      </div>
+      <p class="text-center sm:text-right text-zinc-500">
+        Gunakan secara bijak &amp; hormati hak cipta pembuat konten.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Application Script -->
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // API Configuration & Verified Sample Response
+    const API_ENDPOINT = "https://api.nexadev.my.id/api/snaptik/?url=";
+    const SAMPLE_URL = "https://vt.tiktok.com/ZSGaXXohG/";
+    const HISTORY_KEY = "kinetik_riwayat_v1";
+
+    const SAMPLE_PAYLOAD = {
+      author: "Can FX",
+      status: true,
+      title: "Real Or Fake#fyppppppppppppppppppppppp#website#reaction ",
+      thumbnail: "https://p16-common-sign.tiktokcdn-us.com/tos-alisg-p-0037/oguIEJCcbFuqACoDST79jmAafEQ6fDrDQmeB51~tplv-tiktokx-origin.image?dr=8593&refresh_token=v3_d81d4477&x-expires=1797508800&x-signature=E1f4CrKslDzXZLOya44Ocsia30w%3D&t=bacd0480&ps=933b5bde&shp=d05b14bd&shcp=fb0270d9&idc=useast5&biz_tag=tt_video&s=AWEME_DETAIL&sc=cover",
+      download_links: [
+        {
+          type: "Download MP4 (No Watermark)",
+          url: "https://v16m.tiktokcdn-us.com/bfe3292c6426c80127cabb9ce8f7d45f/6b22d723/video/tos/alisg/tos-alisg-ve-0068c800-sg/o0nxfADJqecDCFjSTbr9fgoIAQ8mCEBICB7uEu/?a=1233&bti=ODY4QGo2QHM6OjZALS8uYCMucCMxNDNg&&bt=455&ft=WgSBMNTYVUywUytrzLnq2Ef5Ss_NHkPXtVT~AFcyqF_4&mime_type=video_mp4&rc=NmZlZzZoOWVkNGU0OTk3NkBpam84cnc5cnlxOTMzODczNEA1Y2AvNl4wXzUxYl41MDNfYSNuYmVqMmRjYzZhLS1kMTFzcw%3D%3D&vvpl=1&l=20261216122313192E3F133FC3AA014B1E&btag=e070b8000"
+        },
+        {
+          type: "Download MP4 HD (No Watermark)",
+          url: "https://v16m.tiktokcdn-us.com/bfe3292c6426c80127cabb9ce8f7d45f/6b22d723/video/tos/alisg/tos-alisg-ve-0068c800-sg/o0nxfADJqecDCFjSTbr9fgoIAQ8mCEBICB7uEu/?a=0&bti=ODY4QGo2QHM6OjZALS8uYCMucCMxNDNg&&bt=455&ft=WgSBMNTYVUywUytrzLnq2Ef5Ss_NHkPXtVT~AFcyqF_4&mime_type=video_mp4&rc=NmZlZzZoOWVkNGU0OTk3NkBpam84cnc5cnlxOTMzODczNEA1Y2AvNl4wXzUxYl41MDNfYSNuYmVqMmRjYzZhLS1kMTFzcw%3D%3D&vvpl=1&l=20261216122313192E3F133FC3AA014B1E&btag=e070b8000"
+        },
+        {
+          type: "Download MP3 Audio",
+          url: "https://v16m.tiktokcdn-us.com/4b45cfdc55822f8f72e616bfbb037394/6b232bbf/video/tos/useast5/tos-useast5-ve-27dcd7c799-tx/oQeSIxTkofGS8UjIZ1Lg5Q4jDe5QYACMA4IghE/?a=1233&bti=NkBzODY4QGo6OjZALnAjLS8uYCMxNDNg&&bt=125&ft=WgSBMNTYVUywUytrzLnq2Ef5Ss_NHkPXtVT~AFcyqF_4&mime_type=audio_mpeg&rc=aWQzOWc5Mzs7aTk1Nmg2Z0Bpanh2OG05cjozNzMzODU8NEBgNjMvMWE0NjMxYS9hYWI0YSM0bC4xMmQ0NWZhLS1kMS1zcw%3D%3D&vvpl=1&l=20261216122313192E3F133FC3AA014B1E&btag=e070b8000&shp=d05b14bd&shcp=-"
+        }
+      ]
+    };
+
+    // DOM Elements
+    const commandDeck = document.getElementById('command-deck');
+    const commandLaser = document.getElementById('command-laser');
+    const extractForm = document.getElementById('extract-form');
+    const urlInput = document.getElementById('url-input');
+    const clearInputBtn = document.getElementById('clear-input-btn');
+    const pasteBtn = document.getElementById('paste-btn');
+    const executeBtn = document.getElementById('execute-btn');
+    const executeBtnSpinner = document.getElementById('execute-btn-spinner');
+    const executeBtnLabel = document.getElementById('execute-btn-label');
+    const executeBtnIcon = document.getElementById('execute-btn-icon');
+
+    const alertBanner = document.getElementById('alert-banner');
+    const alertTitle = document.getElementById('alert-title');
+    const alertDesc = document.getElementById('alert-desc');
+    const fallbackDemoBtn = document.getElementById('fallback-demo-btn');
+
+    const loadingWorkspace = document.getElementById('loading-workspace');
+    const loadingStepText = document.getElementById('loading-step-text');
+    const resultWorkspace = document.getElementById('result-workspace');
+    const resultStatusText = document.getElementById('result-status-text');
+    const downloadAnotherBtn = document.getElementById('download-another-btn');
+
+    const modeCoverBtn = document.getElementById('mode-cover-btn');
+    const modePlayerBtn = document.getElementById('mode-player-btn');
+    const coverView = document.getElementById('cover-view');
+    const playerView = document.getElementById('player-view');
+    const resultCoverImg = document.getElementById('result-cover-img');
+    const overlayPlayTrigger = document.getElementById('overlay-play-trigger');
+    const inlineVideoPlayer = document.getElementById('inline-video-player');
+
+    const tiltStage = document.getElementById('tilt-stage');
+    const tiltCard = document.getElementById('tilt-card');
+
+    const resultAuthor = document.getElementById('result-author');
+    const resultTitle = document.getElementById('result-title');
+    const resultSourceText = document.getElementById('result-source-text');
+    const copySourceUrlBtn = document.getElementById('copy-source-url-btn');
+    const inlineAudioBox = document.getElementById('inline-audio-box');
+    const inlineAudioPlayer = document.getElementById('inline-audio-player');
+    const closeAudioPreview = document.getElementById('close-audio-preview');
+    const streamsList = document.getElementById('streams-list');
+    const runSampleDemoBtn = document.getElementById('run-sample-demo-btn');
+
+    // Riwayat Drawer Elements
+    const openDrawerBtn = document.getElementById('open-drawer-btn');
+    const closeDrawerBtn = document.getElementById('close-drawer-btn');
+    const drawerBackdrop = document.getElementById('drawer-backdrop');
+    const historyDrawer = document.getElementById('history-drawer');
+    const drawerList = document.getElementById('drawer-list');
+    const historyCountBadge = document.getElementById('history-count-badge');
+    const clearHistoryBtn = document.getElementById('clear-history-btn');
+
+    let activeSourceUrl = "";
+    let activeVideoStreamUrl = "";
+    let loadingStepTimer = null;
+
+    // 1. Reactive Aurora Dot-Matrix Spotlight (Mouse & Touch Tracking)
+    function updateSpotlight(clientX, clientY) {
+      document.documentElement.style.setProperty('--mouse-x', `${clientX}px`);
+      document.documentElement.style.setProperty('--mouse-y', `${clientY}px`);
+    }
+    window.addEventListener('pointermove', (e) => {
+      updateSpotlight(e.clientX, e.clientY);
+    }, { passive: true });
+    window.addEventListener('touchmove', (e) => {
+      if (e.touches && e.touches[0]) {
+        updateSpotlight(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+
+    // 2. 3D Perspective Tilt on 9:16 Media Preview Card
+    function handleCardTilt(clientX, clientY) {
+      if (!tiltStage || !tiltCard) return;
+      const rect = tiltStage.getBoundingClientRect();
+      const x = (clientX - rect.left) / rect.width - 0.5;
+      const y = (clientY - rect.top) / rect.height - 0.5;
+      const rotateY = x * 14;
+      const rotateX = -y * 14;
+      tiltCard.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+    }
+    function resetCardTilt() {
+      if (tiltCard) {
+        tiltCard.style.transform = 'rotateX(0deg) rotateY(0deg)';
+      }
+    }
+    tiltStage.addEventListener('pointermove', (e) => handleCardTilt(e.clientX, e.clientY));
+    tiltStage.addEventListener('pointerleave', resetCardTilt);
+    tiltStage.addEventListener('touchend', resetCardTilt);
+
+    // Toast Notification
+    function notify(message, variant = 'acid') {
+      const stack = document.getElementById('toast-stack');
+      const item = document.createElement('div');
+
+      const config = {
+        acid: {
+          border: 'border-acid/50 bg-[#111115]/95 text-white',
+          icon: 'check-circle-2',
+          iconColor: 'text-acid'
+        },
+        error: {
+          border: 'border-rose-500/50 bg-[#180C10]/95 text-rose-100',
+          icon: 'alert-octagon',
+          iconColor: 'text-rose-400'
+        },
+        violet: {
+          border: 'border-violetAccent/50 bg-[#120F1D]/95 text-violet-100',
+          icon: 'sparkles',
+          iconColor: 'text-violet-400'
+        }
+      };
+
+      const style = config[variant] || config.acid;
+
+      item.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl border backdrop-blur-xl shadow-2xl transform transition-all duration-300 translate-y-4 opacity-0 ${style.border}`;
+      item.innerHTML = `
+        <i data-lucide="${style.icon}" class="w-4 h-4 shrink-0 ${style.iconColor}"></i>
+        <span class="font-mono text-xs leading-snug">${message}</span>
+      `;
+
+      stack.appendChild(item);
+      lucide.createIcons({ root: item });
+
+      requestAnimationFrame(() => {
+        item.classList.remove('translate-y-4', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        item.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => item.remove(), 300);
+      }, 3200);
+    }
+
+    // Clipboard Copy Helper (iFrame Safe)
+    function copyTextToClipboard(text, successMsg = 'Tautan berhasil disalin!') {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        notify(successMsg, 'acid');
+      } catch (err) {
+        notify('Gagal menyalin tautan.', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // Direct Download with CORS-safe Fallback to New Tab
+    async function triggerSmartDownload(fileUrl, filenameHint, buttonEl) {
+      const originalHtml = buttonEl.innerHTML;
+      buttonEl.disabled = true;
+      buttonEl.innerHTML = `<span class="w-3.5 h-3.5 rounded-full border-2 border-current border-t-transparent animate-spin"></span><span>MENGUNDUH...</span>`;
+
+      try {
+        const response = await fetch(fileUrl, { mode: 'cors' });
+        if (!response.ok) throw new Error('Direct blob blocked');
+        const blob = await response.blob();
+        const blobUrl = URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = filenameHint;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+        notify('File berhasil diunduh ke perangkatmu!', 'acid');
+      } catch (err) {
+        window.open(fileUrl, '_blank', 'noopener,noreferrer');
+        notify('Membuka tautan unduhan langsung di tab baru...', 'violet');
+      } finally {
+        buttonEl.disabled = false;
+        buttonEl.innerHTML = originalHtml;
+        lucide.createIcons({ root: buttonEl });
+      }
+    }
+
+    // TikTok URL Validation
+    function isValidTikTokLink(url) {
+      return /^(https?:\/\/)?(www\.|vm\.|vt\.|m\.)?tiktok\.com\/.+/i.test(url.trim());
+    }
+
+    // Highlight Hashtags in Video Caption
+    function formatCaption(text) {
+      if (!text || !text.trim()) return "Video TikTok Tanpa Judul";
+      const safe = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      return safe.replace(/(#[\w\u00C0-\u024F]+)/g, '<span class="text-acid font-mono text-sm sm:text-base">$1</span>');
+    }
+
+    // Clear Input Button Visibility
+    function syncClearButton() {
+      clearInputBtn.classList.toggle('hidden', urlInput.value.trim().length === 0);
+    }
+
+    urlInput.addEventListener('input', syncClearButton);
+
+    clearInputBtn.addEventListener('click', () => {
+      urlInput.value = '';
+      syncClearButton();
+      urlInput.focus();
+    });
+
+    // TEMPEL Button
+    pasteBtn.addEventListener('click', async () => {
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const clipText = await navigator.clipboard.readText();
+          if (clipText && clipText.trim()) {
+            urlInput.value = clipText.trim();
+            syncClearButton();
+            notify('Tautan TikTok berhasil ditempel!', 'acid');
+            return;
+          }
+        }
+        throw new Error('Clipboard blocked');
+      } catch (e) {
+        urlInput.focus();
+        notify('Tempel manual tautan TikTok pada kolom input.', 'violet');
+      }
+    });
+
+    // Preview Toggle Switch ("COVER" / "PUTAR VIDEO")
+    function setViewportMode(mode) {
+      if (mode === 'player') {
+        if (!activeVideoStreamUrl) {
+          notify('Video MP4 tidak tersedia untuk diputar.', 'error');
+          return;
+        }
+        coverView.classList.add('hidden');
+        playerView.classList.remove('hidden');
+
+        modePlayerBtn.className = 'py-2 px-3 rounded-lg bg-acid text-obsidian font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer';
+        modeCoverBtn.className = 'py-2 px-3 rounded-lg text-zinc-400 hover:text-white font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer';
+
+        if (inlineVideoPlayer.src !== activeVideoStreamUrl) {
+          inlineVideoPlayer.src = activeVideoStreamUrl;
+        }
+        inlineVideoPlayer.play().catch(() => {});
+      } else {
+        inlineVideoPlayer.pause();
+        playerView.classList.add('hidden');
+        coverView.classList.remove('hidden');
+
+        modeCoverBtn.className = 'py-2 px-3 rounded-lg bg-acid text-obsidian font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer';
+        modePlayerBtn.className = 'py-2 px-3 rounded-lg text-zinc-400 hover:text-white font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer';
+      }
+    }
+
+    modeCoverBtn.addEventListener('click', () => setViewportMode('cover'));
+    modePlayerBtn.addEventListener('click', () => setViewportMode('player'));
+    overlayPlayTrigger.addEventListener('click', () => setViewportMode('player'));
+
+    closeAudioPreview.addEventListener('click', () => {
+      inlineAudioPlayer.pause();
+      inlineAudioBox.classList.add('hidden');
+    });
+
+    // Render Live Result Bento Card with Staggered Stream Cards
+    function renderExtractionResult(payload, sourceUrl, isSample = false) {
+      activeSourceUrl = sourceUrl;
+
+      loadingWorkspace.classList.add('hidden');
+      alertBanner.classList.add('hidden');
+      inlineAudioBox.classList.add('hidden');
+      inlineAudioPlayer.pause();
+
+      resultStatusText.textContent = isSample
+        ? 'BERHASIL • TANPA WATERMARK (CONTOH)'
+        : 'BERHASIL • TANPA WATERMARK';
+
+      resultCoverImg.src = payload.thumbnail || 'https://placehold.co/360x600/111115/D9FF00?text=KINETIK.';
+      resultAuthor.textContent = 'Can FX';
+      resultTitle.innerHTML = formatCaption(payload.title);
+      resultSourceText.textContent = sourceUrl;
+
+      // Sort download links: HD MP4 first, then MP4, then MP3 Audio
+      const links = Array.isArray(payload.download_links) ? [...payload.download_links] : [];
+      links.sort((a, b) => {
+        const rank = (str = '') => {
+          const s = str.toLowerCase();
+          if (s.includes('hd')) return 1;
+          if (s.includes('mp4')) return 2;
+          if (s.includes('mp3') || s.includes('audio')) return 3;
+          return 4;
+        };
+        return rank(a.type) - rank(b.type);
+      });
+
+      const mp4Item = links.find(l => (l.type || '').toLowerCase().includes('mp4'));
+      activeVideoStreamUrl = mp4Item ? mp4Item.url : '';
+      inlineVideoPlayer.pause();
+      inlineVideoPlayer.removeAttribute('src');
+      setViewportMode('cover');
+
+      streamsList.innerHTML = '';
+
+      links.forEach((item, index) => {
+        const label = item.type || 'Unduh Media';
+        const lower = label.toLowerCase();
+        const isHD = lower.includes('hd');
+        const isAudio = lower.includes('mp3') || lower.includes('audio');
+
+        let badgeText = 'MP4';
+        let badgeStyle = 'bg-white/10 text-zinc-200';
+        let cardBorder = 'border-[#23232A] hover:border-zinc-500';
+        let iconName = 'video';
+        let iconColor = 'text-zinc-300';
+        let fileExt = isAudio ? 'mp3' : 'mp4';
+        let fileName = `KINETIK_${isHD ? 'HD_' : ''}${Date.now()}_${index + 1}.${fileExt}`;
+
+        if (isHD) {
+          badgeText = 'MP4 HD';
+          badgeStyle = 'bg-acid text-obsidian font-bold';
+          cardBorder = 'border-acid/45 hover:border-acid';
+          iconName = 'sparkles';
+          iconColor = 'text-acid';
+        } else if (isAudio) {
+          badgeText = 'MP3 AUDIO';
+          badgeStyle = 'bg-violetAccent/30 text-violet-200 border border-violetAccent/40';
+          cardBorder = 'border-violetAccent/40 hover:border-violetAccent';
+          iconName = 'music';
+          iconColor = 'text-violet-400';
+        }
+
+        const card = document.createElement('div');
+        card.style.animationDelay = `${index * 95}ms`;
+        card.className = `reveal-item p-3.5 sm:p-4 rounded-2xl bg-[#09090B] border ${cardBorder} transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3`;
+
+        card.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-white/[0.05] border border-[#23232A] flex items-center justify-center shrink-0 ${iconColor}">
+              <i data-lucide="${iconName}" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-sans font-bold text-sm text-white truncate">${label}</span>
+                <span class="px-2 py-0.5 rounded font-mono text-[10px] ${badgeStyle}">${badgeText}</span>
+              </div>
+              <p class="font-mono text-[11px] text-zinc-500 truncate mt-0.5">${isAudio ? 'Audio Ekstrak Asli' : 'Video Tanpa Watermark'}</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <!-- Direct UNDUH Button -->
+            <button 
+              type="button"
+              data-download-url="${item.url}"
+              data-filename="${fileName}"
+              class="direct-download-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl ${isHD ? 'bg-acid text-obsidian hover:bg-acidHover font-bold' : 'bg-white/10 text-white hover:bg-white/20 font-bold'} font-mono text-xs transition-all active:scale-95 cursor-pointer"
+            >
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>UNDUH</span>
+            </button>
+
+            ${isAudio ? `
+              <!-- Inline Audio Play Button -->
+              <button 
+                type="button"
+                data-audio-url="${item.url}"
+                title="Dengarkan Audio"
+                class="play-audio-btn inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-violetAccent/20 hover:bg-violetAccent/35 border border-violetAccent/40 font-mono text-[11px] font-bold text-violet-200 transition-colors cursor-pointer"
+              >
+                <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+                <span class="hidden sm:inline">PUTAR</span>
+              </button>
+            ` : `
+              <!-- OPEN External Link Button -->
+              <a 
+                href="${item.url}" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                title="Buka di Tab Baru"
+                class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.12] border border-[#23232A] font-mono text-[11px] font-bold text-zinc-300 hover:text-white transition-colors"
+              >
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                <span class="hidden sm:inline">OPEN</span>
+              </a>
+            `}
+
+            <!-- SALIN LINK Button -->
+            <button 
+              type="button" 
+              data-copy-url="${item.url}"
+              title="Salin Link Unduhan"
+              class="copy-stream-btn inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.12] border border-[#23232A] font-mono text-[11px] font-bold text-zinc-300 hover:text-acid transition-colors cursor-pointer"
+            >
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">SALIN LINK</span>
+            </button>
+          </div>
+        `;
+
+        streamsList.appendChild(card);
+      });
+
+      // Direct Download Listeners
+      streamsList.querySelectorAll('.direct-download-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const url = btn.getAttribute('data-download-url');
+          const fname = btn.getAttribute('data-filename');
+          triggerSmartDownload(url, fname, btn);
+        });
+      });
+
+      // Inline MP3 Audio Preview Listeners
+      streamsList.querySelectorAll('.play-audio-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const audioUrl = btn.getAttribute('data-audio-url');
+          inlineAudioPlayer.src = audioUrl;
+          inlineAudioBox.classList.remove('hidden');
+          inlineAudioPlayer.play().catch(() => {});
+        });
+      });
+
+      // Copy Link Listeners
+      streamsList.querySelectorAll('.copy-stream-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-copy-url');
+          copyTextToClipboard(target, 'Link unduhan berhasil disalin!');
+        });
+      });
+
+      resultWorkspace.classList.remove('hidden');
+      lucide.createIcons({ root: resultWorkspace });
+      resultWorkspace.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+      // Save to Riwayat (localStorage)
+      saveHistoryEntry({
+        sourceUrl,
+        title: payload.title || 'Video TikTok',
+        thumbnail: payload.thumbnail,
+        author: 'Can FX',
+        payload: { ...payload, author: 'Can FX' },
+        isSample,
+        savedAt: Date.now()
+      });
+    }
+
+    // Start / Stop Extraction Visual Animations
+    function setExtractingAnimation(active) {
+      if (active) {
+        commandDeck.classList.add('is-extracting');
+        commandLaser.classList.remove('hidden');
+        executeBtn.disabled = true;
+        executeBtnSpinner.classList.remove('hidden');
+        executeBtnIcon.classList.add('hidden');
+        executeBtnLabel.textContent = 'MEMPROSES...';
+
+        const steps = [
+          'MENGHUBUNGKAN KE SERVER...',
+          'MENGEKSTRAK STREAM HD...',
+          'MENGHILANGKAN WATERMARK...'
+        ];
+        let stepIdx = 0;
+        loadingStepText.textContent = steps[0];
+        clearInterval(loadingStepTimer);
+        loadingStepTimer = setInterval(() => {
+          stepIdx = (stepIdx + 1) % steps.length;
+          loadingStepText.textContent = steps[stepIdx];
+        }, 1100);
+      } else {
+        commandDeck.classList.remove('is-extracting');
+        commandLaser.classList.add('hidden');
+        executeBtn.disabled = false;
+        executeBtnSpinner.classList.add('hidden');
+        executeBtnIcon.classList.remove('hidden');
+        executeBtnLabel.textContent = 'UNDUH SEKARANG';
+        clearInterval(loadingStepTimer);
+      }
+    }
+
+    // Fetch Data from SnapTik Stream API
+    async function fetchTikTokMedia(rawInput) {
+      const cleanUrl = rawInput.trim();
+
+      if (!cleanUrl) {
+        notify('Masukkan tautan TikTok terlebih dahulu.', 'error');
+        urlInput.focus();
+        return;
+      }
+
+      if (!isValidTikTokLink(cleanUrl)) {
+        notify('Tautan tidak valid. Gunakan link video TikTok.', 'error');
+        urlInput.focus();
+        return;
+      }
+
+      alertBanner.classList.add('hidden');
+      resultWorkspace.classList.add('hidden');
+      loadingWorkspace.classList.remove('hidden');
+      setExtractingAnimation(true);
+
+      const requestUrl = `${API_ENDPOINT}${encodeURIComponent(cleanUrl)}`;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
+
+      try {
+        const res = await fetch(requestUrl, {
+          method: 'GET',
+          signal: controller.signal,
+          headers: { 'Accept': 'application/json' }
+        });
+
+        clearTimeout(timeout);
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status} — Server tidak merespons.`);
+        }
+
+        const data = await res.json();
+
+        if (!data || data.status === false || !Array.isArray(data.download_links) || data.download_links.length === 0) {
+          throw new Error(data?.message || 'Video tidak ditemukan atau akun bersifat privat.');
+        }
+
+        notify('Berhasil! Video & audio siap diunduh.', 'acid');
+        renderExtractionResult(data, cleanUrl, false);
+
+      } catch (err) {
+        clearTimeout(timeout);
+        loadingWorkspace.classList.add('hidden');
+
+        if (cleanUrl === SAMPLE_URL) {
+          notify('Menampilkan hasil dari tautan contoh...', 'violet');
+          renderExtractionResult(SAMPLE_PAYLOAD, cleanUrl, true);
+        } else {
+          alertTitle.textContent = err.name === 'AbortError' ? 'Waktu Permintaan Habis' : 'Gagal Mengambil Video';
+          alertDesc.textContent = `${err.message} — Kamu juga bisa menekan "Gunakan Data Contoh" untuk melihat pratinjau hasil.`;
+          alertBanner.classList.remove('hidden');
+          lucide.createIcons({ root: alertBanner });
+          notify('Gagal memproses tautan TikTok.', 'error');
+        }
+      } finally {
+        setExtractingAnimation(false);
+      }
+    }
+
+    // Form Submit Handler
+    extractForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      fetchTikTokMedia(urlInput.value);
+    });
+
+    // Coba Tautan Contoh Button
+    runSampleDemoBtn.addEventListener('click', () => {
+      urlInput.value = SAMPLE_URL;
+      syncClearButton();
+      fetchTikTokMedia(SAMPLE_URL);
+    });
+
+    fallbackDemoBtn.addEventListener('click', () => {
+      const target = urlInput.value.trim() || SAMPLE_URL;
+      urlInput.value = target;
+      syncClearButton();
+      notify('Memuat data contoh ke tampilan hasil...', 'violet');
+      renderExtractionResult(SAMPLE_PAYLOAD, target, true);
+    });
+
+    // UNDUH LINK LAIN Reset Button
+    downloadAnotherBtn.addEventListener('click', () => {
+      inlineVideoPlayer.pause();
+      inlineAudioPlayer.pause();
+      resultWorkspace.classList.add('hidden');
+      alertBanner.classList.add('hidden');
+      urlInput.value = '';
+      syncClearButton();
+      urlInput.focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Salin Tautan Sumber
+    copySourceUrlBtn.addEventListener('click', () => {
+      if (activeSourceUrl) {
+        copyTextToClipboard(activeSourceUrl, 'Tautan sumber TikTok disalin!');
+      }
+    });
+
+    // Slide-Over Riwayat Drawer Controls
+    function openDrawer() {
+      drawerBackdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        drawerBackdrop.classList.remove('opacity-0');
+        historyDrawer.classList.remove('translate-x-full');
+      });
+    }
+
+    function closeDrawer() {
+      drawerBackdrop.classList.add('opacity-0');
+      historyDrawer.classList.add('translate-x-full');
+      setTimeout(() => {
+        drawerBackdrop.classList.add('hidden');
+      }, 300);
+    }
+
+    openDrawerBtn.addEventListener('click', openDrawer);
+    closeDrawerBtn.addEventListener('click', closeDrawer);
+    drawerBackdrop.addEventListener('click', closeDrawer);
+
+    function formatTimeAgo(timestamp) {
+      if (!timestamp) return 'Baru saja';
+      const date = new Date(timestamp);
+      return date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) +
+        ' • ' +
+        date.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+    }
+
+    function readHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveHistoryEntry(entry) {
+      try {
+        let list = readHistory().filter(i => i.sourceUrl !== entry.sourceUrl);
+        list.unshift(entry);
+        list = list.slice(0, 10);
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+        renderHistoryDrawer();
+      } catch (e) {
+        console.warn('Gagal menyimpan riwayat:', e);
+      }
+    }
+
+    function renderHistoryDrawer() {
+      const list = readHistory();
+      historyCountBadge.textContent = list.length;
+
+      if (list.length === 0) {
+        drawerList.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-16 px-4">
+            <div class="w-12 h-12 rounded-2xl bg-white/[0.04] border border-[#23232A] flex items-center justify-center text-zinc-500 mb-3">
+              <i data-lucide="history" class="w-6 h-6"></i>
+            </div>
+            <p class="font-display font-bold text-sm text-zinc-300">Belum Ada Riwayat</p>
+            <p class="font-mono text-xs text-zinc-500 mt-1">Video TikTok yang kamu proses akan tersimpan di sini.</p>
+          </div>
+        `;
+        lucide.createIcons({ root: drawerList });
+        return;
+      }
+
+      drawerList.innerHTML = '';
+      list.forEach((item) => {
+        const cleanTitle = (item.title || 'Video TikTok').replace(/#[\w\u00C0-\u024F]+/g, '').trim() || item.title;
+        const row = document.createElement('div');
+        row.className = 'p-3 rounded-2xl bg-[#111115] border border-[#23232A] hover:border-acid/50 transition-all flex items-center gap-3 group cursor-pointer';
+
+        row.innerHTML = `
+          <img 
+            src="${item.thumbnail || 'https://placehold.co/100x140/111115/D9FF00?text=K.'}" 
+            alt="Cover" 
+            class="w-12 h-16 rounded-xl object-cover bg-black shrink-0 border border-[#23232A]"
+            onerror="this.onerror=null; this.src='https://placehold.co/100x140/111115/D9FF00?text=K.';"
+          />
+          <div class="flex-1 min-w-0">
+            <p class="font-sans font-bold text-xs sm:text-sm text-white truncate group-hover:text-acid transition-colors">
+              ${cleanTitle}
+            </p>
+            <p class="font-mono text-[10px] text-zinc-500 mt-0.5">${formatTimeAgo(item.savedAt)}</p>
+            <div class="mt-1.5 inline-flex items-center gap-1 font-mono text-[10px] font-bold text-acid uppercase">
+              <i data-lucide="rotate-cw" class="w-3 h-3"></i>
+              <span>MUAT ULANG</span>
+            </div>
+          </div>
+        `;
+
+        row.addEventListener('click', () => {
+          closeDrawer();
+          urlInput.value = item.sourceUrl;
+          syncClearButton();
+          if (item.payload) {
+            renderExtractionResult(item.payload, item.sourceUrl, !!item.isSample);
+            notify('Berhasil dimuat ulang dari riwayat!', 'acid');
+          } else {
+            fetchTikTokMedia(item.sourceUrl);
+          }
+        });
+
+        drawerList.appendChild(row);
+      });
+
+      lucide.createIcons({ root: drawerList });
+    }
+
+    clearHistoryBtn.addEventListener('click', () => {
+      localStorage.removeItem(HISTORY_KEY);
+      renderHistoryDrawer();
+      notify('Semua riwayat berhasil dihapus.', 'violet');
+    });
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      renderHistoryDrawer();
+    });
+  </script>
+</body>
+</html>
